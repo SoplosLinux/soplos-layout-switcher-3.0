@@ -2,6 +2,17 @@
 
 All notable changes to Soplos Layout Switcher are documented in this file.
 
+## [3.0.0-1] - 2026-12-09
+
+### Fixed
+
+- In virtual machines, with WebKitGTK 2.54 the window showed only the parts that changed, in pieces and flickering. Turning off the DMA-BUF renderer of WebKitGTK, which kept the window from staying blank on virtual GPUs, is what triggers this in 2.54. The renderer now stays on and uses shared memory instead of the graphics card (`WEBKIT_DMABUF_RENDERER_FORCE_SHM`). Either variable set by the user is respected.
+
+### Changed
+
+- New fixed header across the top of the window, under the window buttons, in the style of Soplos ISO Builder 3.0 and Soplos Kernel Installer 3.0. It holds the name of the program, what it does, and the controls of the language and the settings, and it moves the window.
+- New screenshots.
+
 ## [3.0.0] - 2026-11-17
 
 First stable release.

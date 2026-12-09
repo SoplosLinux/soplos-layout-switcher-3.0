@@ -6,7 +6,8 @@
   import { _, locale } from "svelte-i18n";
   import WindowControls from "./components/WindowControls.svelte";
   import { frameless, maximized } from "./lib/window";
-  import { Settings as SettingsIcon, X, Sun, Moon } from "lucide-svelte";
+  import { Settings as SettingsIcon, X, Sun, Moon, LayoutGrid } from "lucide-svelte";
+  import Hero from "./components/Hero.svelte";
   import { api } from "./lib/api";
   import { busy } from "./lib/jobs";
   import { theme, toggleTheme } from "./lib/theme";
@@ -43,9 +44,9 @@
     }
   });
 
-  // "3.0.0-1-beta" → "3.0.0-beta": the footer shows the app version, not the
-  // Debian package revision.
-  $: cleanVersion = appVersion.replace(/-\d+-/, "-");
+  // "3.0.0-1-beta" → "3.0.0-beta" and "3.0.0-1" → "3.0.0": the footer shows the
+  // app version, not the Debian package revision.
+  $: cleanVersion = appVersion.replace(/-\d+(?=-|$)/, "");
 
   // Opening the settings makes the window wider by the width of the sidebar,
   // closing them gives it back, in a few short steps so it slides and does not
@@ -159,43 +160,31 @@
 
   <div class="relative flex min-w-0 flex-1 flex-col" style={mainWidth ? `width: ${mainWidth}px; flex: none;` : ""}>
   {#if $frameless}
-    <div class="relative h-7 shrink-0" data-tauri-drag-region>
-      <div class="absolute right-2 top-[3px]"><WindowControls /></div>
-    </div>
+    <div class="absolute right-2 top-[5px] z-40"><WindowControls /></div>
   {/if}
 
-  <div class="p-4 pb-0 shrink-0 {$frameless ? 'pt-0' : ''}" data-tauri-drag-region="deep">
-    <div
-      class="relative rounded border border-border overflow-hidden flex flex-col items-start justify-end p-4 min-h-[110px]"
-      style="background: linear-gradient(rgba(20, 20, 22, 0.25), rgba(20, 20, 22, 0.82)), url('/assets/hero/layout-switcher-background.jpg'), linear-gradient(135deg, #3a2412, #1b1b1d); background-size: cover; background-position: center;"
+  <!-- The banner stays fixed at the top under the window buttons while the layouts scroll under it. -->
+  <Hero title="Soplos Layout Switcher" description={$_("hero.title")} icon={LayoutGrid}>
+    <select
+      value={$locale}
+      on:change={onLanguageChange}
+      class="appearance-none bg-primary/20 backdrop-blur-sm border border-primary/30 text-primary rounded px-2 py-1 text-[0.7rem] focus:outline-none"
+      title={$_("sidebar.language")}
     >
-      <div class="absolute top-3 right-3">
-        <select
-          value={$locale}
-          on:change={onLanguageChange}
-          class="appearance-none bg-primary/20 backdrop-blur-sm border border-primary/30 text-primary rounded pl-2 pr-7 py-1 text-[0.7rem] focus:outline-none"
-          title={$_("sidebar.language")}
-        >
-          {#each SUPPORTED_LOCALES as code}
-            <option value={code}>{LOCALE_NAMES[code]}</option>
-          {/each}
-        </select>
-      </div>
-
-      <button
-        class="absolute bottom-3 right-3 grid h-6 w-6 place-items-center rounded border border-primary/30 bg-primary/20 text-primary backdrop-blur-sm hover:bg-primary/30"
-        title={$_("tabs.settings")}
-        aria-label={$_("tabs.settings")}
-        aria-expanded={settingsOpen}
-        on:click={() => setSettings(!settingsOpen)}
-      >
-        <SettingsIcon size={13} />
-      </button>
-
-      <p class="text-white font-semibold text-[0.95rem]">{$_("hero.title")}</p>
-      <p class="text-[0.75rem] text-white/85 mt-0.5">{$_("hero.description")}</p>
-    </div>
-  </div>
+      {#each SUPPORTED_LOCALES as code}
+        <option value={code}>{LOCALE_NAMES[code]}</option>
+      {/each}
+    </select>
+    <button
+      class="p-1.5 rounded bg-primary/20 backdrop-blur-sm border border-primary/30 text-primary hover:bg-primary/30"
+      title={$_("tabs.settings")}
+      aria-label={$_("tabs.settings")}
+      aria-expanded={settingsOpen}
+      on:click={() => setSettings(!settingsOpen)}
+    >
+      <SettingsIcon size={13} />
+    </button>
+  </Hero>
 
   <div class="flex-1 overflow-y-auto content-scroll p-4">
     <Layouts />
